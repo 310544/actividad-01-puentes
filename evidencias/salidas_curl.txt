@@ -1,0 +1,97 @@
+
+
+===== PRUEBA 1 - Crear una parcela valida (se espera HTTP 201) =====
+POST http://127.0.0.1:8000/api/parcelas/
+HTTP/1.1 201 Created
+Date: Mon, 24 Aug 2026 14:04:49 GMT
+Server: WSGIServer/0.2 CPython/3.11.9
+Content-Type: application/json
+Vary: Accept, Cookie
+Allow: GET, POST, HEAD, OPTIONS
+X-Frame-Options: DENY
+Content-Length: 458
+X-Content-Type-Options: nosniff
+Referrer-Policy: same-origin
+Cross-Origin-Opener-Policy: same-origin
+
+{"id":8,"codigo":"PAR-010","nombre":"Las Palmas del Llano","responsable":"Ana Ruiz","cultivo":"platano","cultivo_nombre":"Plátano","area_hectareas":"4.25","plantas_por_hectarea":1200,"ciclo_dias":300,"riego_automatico":true,"activa":true,"fecha_siembra":"2026-08-10T07:30:00-05:00","estado_cultivo":"en crecimiento","dias_para_cosecha":285,"total_plantas":5100,"created_at":"2026-08-24T09:04:49.092422-05:00","updated_at":"2026-08-24T09:04:49.092422-05:00"}
+
+===== PRUEBA 2 - Validaciones de dominio (se espera HTTP 400) =====
+POST http://127.0.0.1:8000/api/parcelas/  (codigo mal formado, area de 0.10 ha, 50 plantas/ha, siembra a 90 dias, arroz sin riego)
+HTTP/1.1 400 Bad Request
+Date: Mon, 24 Aug 2026 14:04:49 GMT
+Server: WSGIServer/0.2 CPython/3.11.9
+Content-Type: application/json
+Vary: Accept, Cookie
+Allow: GET, POST, HEAD, OPTIONS
+X-Frame-Options: DENY
+Content-Length: 440
+X-Content-Type-Options: nosniff
+Referrer-Policy: same-origin
+Cross-Origin-Opener-Policy: same-origin
+
+{"codigo":["El código catastral debe tener el formato PAR-### (por ejemplo PAR-014)."],"area_hectareas":["Un lote de 0.10 ha es una huerta casera. La parcela mínima registrable es de 0.25 hectáreas."],"plantas_por_hectarea":["Con 50 plantas/ha se desaprovecha el suelo; el mínimo agronómico es 400 plantas por hectárea."],"fecha_siembra":["No se programan siembras a más de 30 días: el clima no se planea con tanta anticipación."]}
+
+===== PRUEBA 3 - Busqueda por texto (se espera solo las parcelas 'Esperanza') =====
+GET http://127.0.0.1:8000/api/parcelas/?search=esperanza
+HTTP/1.1 200 OK
+Date: Mon, 24 Aug 2026 14:04:49 GMT
+Server: WSGIServer/0.2 CPython/3.11.9
+Content-Type: application/json
+Vary: Accept, Cookie
+Allow: GET, POST, HEAD, OPTIONS
+X-Frame-Options: DENY
+Content-Length: 989
+X-Content-Type-Options: nosniff
+Referrer-Policy: same-origin
+Cross-Origin-Opener-Policy: same-origin
+
+{"count":2,"next":null,"previous":null,"results":[{"id":5,"codigo":"PAR-005","nombre":"La Esperanza Baja","responsable":"Julián Puentes","cultivo":"aguacate","cultivo_nombre":"Aguacate","area_hectareas":"6.00","plantas_por_hectarea":400,"ciclo_dias":1095,"riego_automatico":true,"activa":true,"fecha_siembra":"2025-07-20T09:04:10.224788-05:00","estado_cultivo":"en crecimiento","dias_para_cosecha":694,"total_plantas":2400,"created_at":"2026-08-24T09:04:10.248056-05:00","updated_at":"2026-08-24T09:04:10.248056-05:00"},{"id":1,"codigo":"PAR-001","nombre":"La Esperanza Alta","responsable":"Julián Puentes","cultivo":"cafe","cultivo_nombre":"Café","area_hectareas":"3.50","plantas_por_hectarea":5000,"ciclo_dias":240,"riego_automatico":true,"activa":true,"fecha_siembra":"2025-10-28T09:04:10.224788-05:00","estado_cultivo":"cosecha atrasada","dias_para_cosecha":-61,"total_plantas":17500,"created_at":"2026-08-24T08:57:14.790932-05:00","updated_at":"2026-08-24T09:04:10.226806-05:00"}]}
+
+===== PRUEBA 4 - Ordenamiento por area descendente =====
+GET http://127.0.0.1:8000/api/parcelas/?ordering=-area_hectareas
+HTTP/1.1 200 OK
+Date: Mon, 24 Aug 2026 14:04:49 GMT
+Server: WSGIServer/0.2 CPython/3.11.9
+Content-Type: application/json
+Vary: Accept, Cookie
+Allow: GET, POST, HEAD, OPTIONS
+X-Frame-Options: DENY
+Content-Length: 3749
+X-Content-Type-Options: nosniff
+Referrer-Policy: same-origin
+Cross-Origin-Opener-Policy: same-origin
+
+{"count":8,"next":null,"previous":null,"results":[{"id":2,"codigo":"PAR-002","nombre":"El Roble Bajo","responsable":"Marta Ocampo","cultivo":"maiz","cultivo_nombre":"Maíz","area_hectareas":"12.00","plantas_por_hectarea":9000,"ciclo_dias":120,"riego_automatico":false,"activa":true,"fecha_siembra":"2026-08-14T09:04:10.224788-05:00","estado_cultivo":"en crecimiento","dias_para_cosecha":109,"total_plantas":108000,"created_at":"2026-08-24T09:04:10.237159-05:00","updated_at":"2026-08-24T09:04:10.237159-05:00"},{"id":3,"codigo":"PAR-003","nombre":"Vega del Río","responsable":"Luis Mora","cultivo":"arroz","cultivo_nombre":"Arroz","area_hectareas":"8.40","plantas_por_hectarea":2200,"ciclo_dias":150,"riego_automatico":true,"activa":true,"fecha_siembra":"2026-03-17T09:04:10.224788-05:00","estado_cultivo":"lista para cosecha","dias_para_cosecha":-11,"total_plantas":18480,"created_at":"2026-08-24T09:04:10.240657-05:00","updated_at":"2026-08-24T09:04:10.240657-05:00"},{"id":5,"codigo":"PAR-005","nombre":"La Esperanza Baja","responsable":"Julián Puentes","cultivo":"aguacate","cultivo_nombre":"Aguacate","area_hectareas":"6.00","plantas_por_hectarea":400,"ciclo_dias":1095,"riego_automatico":true,"activa":true,"fecha_siembra":"2025-07-20T09:04:10.224788-05:00","estado_cultivo":"en crecimiento","dias_para_cosecha":694,"total_plantas":2400,"created_at":"2026-08-24T09:04:10.248056-05:00","updated_at":"2026-08-24T09:04:10.248056-05:00"},{"id":6,"codigo":"PAR-006","nombre":"Los Guaduales","responsable":"Marta Ocampo","cultivo":"platano","cultivo_nombre":"Plátano","area_hectareas":"5.20","plantas_por_hectarea":1500,"ciclo_dias":300,"riego_automatico":false,"activa":true,"fecha_siembra":"2025-10-18T09:04:10.224788-05:00","estado_cultivo":"lista para cosecha","dias_para_cosecha":-11,"total_plantas":7800,"created_at":"2026-08-24T09:04:10.252465-05:00","updated_at":"2026-08-24T09:04:10.252465-05:00"},{"id":8,"codigo":"PAR-010","nombre":"Las Palmas del Llano","responsable":"Ana Ruiz","cultivo":"platano","cultivo_nombre":"Plátano","area_hectareas":"4.25","plantas_por_hectarea":1200,"ciclo_dias":300,"riego_automatico":true,"activa":true,"fecha_siembra":"2026-08-10T07:30:00-05:00","estado_cultivo":"en crecimiento","dias_para_cosecha":285,"total_plantas":5100,"created_at":"2026-08-24T09:04:49.092422-05:00","updated_at":"2026-08-24T09:04:49.092422-05:00"},{"id":1,"codigo":"PAR-001","nombre":"La Esperanza Alta","responsable":"Julián Puentes","cultivo":"cafe","cultivo_nombre":"Café","area_hectareas":"3.50","plantas_por_hectarea":5000,"ciclo_dias":240,"riego_automatico":true,"activa":true,"fecha_siembra":"2025-10-28T09:04:10.224788-05:00","estado_cultivo":"cosecha atrasada","dias_para_cosecha":-61,"total_plantas":17500,"created_at":"2026-08-24T08:57:14.790932-05:00","updated_at":"2026-08-24T09:04:10.226806-05:00"},{"id":4,"codigo":"PAR-004","nombre":"Alto de la Cruz","responsable":"Ana Ruiz","cultivo":"papa","cultivo_nombre":"Papa","area_hectareas":"2.75","plantas_por_hectarea":1800,"ciclo_dias":150,"riego_automatico":false,"activa":true,"fecha_siembra":"2026-08-04T09:04:10.224788-05:00","estado_cultivo":"en crecimiento","dias_para_cosecha":129,"total_plantas":4950,"created_at":"2026-08-24T09:04:10.244214-05:00","updated_at":"2026-08-24T09:04:10.244214-05:00"},{"id":7,"codigo":"PAR-007","nombre":"Descanso Norte","responsable":"Pedro Díaz","cultivo":"maiz","cultivo_nombre":"Maíz","area_hectareas":"1.10","plantas_por_hectarea":9500,"ciclo_dias":120,"riego_automatico":false,"activa":false,"fecha_siembra":"2026-02-05T09:04:10.224788-05:00","estado_cultivo":"en descanso","dias_para_cosecha":-81,"total_plantas":10450,"created_at":"2026-08-24T09:04:10.254714-05:00","updated_at":"2026-08-24T09:04:10.254714-05:00"}]}
+
+===== PRUEBA 5 - Endpoint personalizado: parcelas listas para cosecha =====
+GET http://127.0.0.1:8000/api/parcelas/listas_para_cosecha/
+HTTP/1.1 200 OK
+Date: Mon, 24 Aug 2026 14:04:49 GMT
+Server: WSGIServer/0.2 CPython/3.11.9
+Content-Type: application/json
+Vary: Accept, Cookie
+Allow: GET, HEAD, OPTIONS
+X-Frame-Options: DENY
+Content-Length: 1515
+X-Content-Type-Options: nosniff
+Referrer-Policy: same-origin
+Cross-Origin-Opener-Policy: same-origin
+
+{"count":3,"hectareas_totales":17.1,"plantas_estimadas":43780,"consultado_el":"2026-08-24T14:04:49.320541Z","results":[{"id":1,"codigo":"PAR-001","nombre":"La Esperanza Alta","responsable":"Julián Puentes","cultivo":"cafe","cultivo_nombre":"Café","area_hectareas":"3.50","plantas_por_hectarea":5000,"ciclo_dias":240,"riego_automatico":true,"activa":true,"fecha_siembra":"2025-10-28T09:04:10.224788-05:00","estado_cultivo":"cosecha atrasada","dias_para_cosecha":-61,"total_plantas":17500,"created_at":"2026-08-24T08:57:14.790932-05:00","updated_at":"2026-08-24T09:04:10.226806-05:00"},{"id":6,"codigo":"PAR-006","nombre":"Los Guaduales","responsable":"Marta Ocampo","cultivo":"platano","cultivo_nombre":"Plátano","area_hectareas":"5.20","plantas_por_hectarea":1500,"ciclo_dias":300,"riego_automatico":false,"activa":true,"fecha_siembra":"2025-10-18T09:04:10.224788-05:00","estado_cultivo":"lista para cosecha","dias_para_cosecha":-11,"total_plantas":7800,"created_at":"2026-08-24T09:04:10.252465-05:00","updated_at":"2026-08-24T09:04:10.252465-05:00"},{"id":3,"codigo":"PAR-003","nombre":"Vega del Río","responsable":"Luis Mora","cultivo":"arroz","cultivo_nombre":"Arroz","area_hectareas":"8.40","plantas_por_hectarea":2200,"ciclo_dias":150,"riego_automatico":true,"activa":true,"fecha_siembra":"2026-03-17T09:04:10.224788-05:00","estado_cultivo":"lista para cosecha","dias_para_cosecha":-11,"total_plantas":18480,"created_at":"2026-08-24T09:04:10.240657-05:00","updated_at":"2026-08-24T09:04:10.240657-05:00"}]}
+
+===== PRUEBA 6 - Actualizacion parcial de un solo campo (se espera HTTP 200) =====
+PATCH http://127.0.0.1:8000/api/parcelas/2/   body: {"plantas_por_hectarea": 7500}
+HTTP/1.1 200 OK
+Date: Mon, 24 Aug 2026 14:04:49 GMT
+Server: WSGIServer/0.2 CPython/3.11.9
+Content-Type: application/json
+Vary: Accept, Cookie
+Allow: GET, PUT, PATCH, DELETE, HEAD, OPTIONS
+X-Frame-Options: DENY
+Content-Length: 459
+X-Content-Type-Options: nosniff
+Referrer-Policy: same-origin
+Cross-Origin-Opener-Policy: same-origin
+
+{"id":2,"codigo":"PAR-002","nombre":"El Roble Bajo","responsable":"Marta Ocampo","cultivo":"maiz","cultivo_nombre":"Maíz","area_hectareas":"12.00","plantas_por_hectarea":7500,"ciclo_dias":120,"riego_automatico":false,"activa":true,"fecha_siembra":"2026-08-14T09:04:10.224788-05:00","estado_cultivo":"en crecimiento","dias_para_cosecha":109,"total_plantas":90000,"created_at":"2026-08-24T09:04:10.237159-05:00","updated_at":"2026-08-24T09:04:49.373327-05:00"}

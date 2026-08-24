@@ -1,0 +1,213 @@
+{
+  "info": {
+    "name": "API Parcelas - Actividad 01 (Puentes)",
+    "description": "Las 6 pruebas de la actividad contra la API de parcelas de cultivo. Requiere el servidor local corriendo: python manage.py runserver",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api/parcelas"
+    }
+  ],
+  "item": [
+    {
+      "name": "Prueba 01 - Crear parcela valida (espera 201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/",
+          "host": ["{{base_url}}"],
+          "path": [""]
+        },
+        "body": {
+          "mode": "raw",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          },
+          "raw": "{\n  \"codigo\": \"PAR-011\",\n  \"nombre\": \"Las Palmas del Llano\",\n  \"responsable\": \"Ana Ruiz\",\n  \"cultivo\": \"platano\",\n  \"area_hectareas\": \"4.25\",\n  \"plantas_por_hectarea\": 1200,\n  \"ciclo_dias\": 300,\n  \"riego_automatico\": true,\n  \"activa\": true,\n  \"fecha_siembra\": \"2026-08-10T07:30:00-05:00\"\n}"
+        },
+        "description": "Crea una parcela que cumple todas las reglas. La respuesta trae los campos calculados estado_cultivo, dias_para_cosecha y total_plantas. Si repites la prueba, cambia el codigo (PAR-012, PAR-013...) porque es unico."
+      }
+    },
+    {
+      "name": "Prueba 02 - Validaciones de dominio (espera 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/",
+          "host": ["{{base_url}}"],
+          "path": [""]
+        },
+        "body": {
+          "mode": "raw",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          },
+          "raw": "{\n  \"codigo\": \"LOTE9\",\n  \"nombre\": \"Mini huerta\",\n  \"responsable\": \"Pedro Diaz\",\n  \"cultivo\": \"arroz\",\n  \"area_hectareas\": \"0.10\",\n  \"plantas_por_hectarea\": 50,\n  \"ciclo_dias\": 150,\n  \"riego_automatico\": false,\n  \"activa\": true,\n  \"fecha_siembra\": \"2026-11-30T08:00:00-05:00\"\n}"
+        },
+        "description": "Viola cuatro reglas a la vez: codigo mal formado, area menor a 0.25 ha, densidad menor a 400 plantas/ha y siembra programada a mas de 30 dias. La respuesta 400 trae un mensaje por campo."
+      }
+    },
+    {
+      "name": "Prueba 02b - Arroz sin riego (regla cruzada, espera 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/",
+          "host": ["{{base_url}}"],
+          "path": [""]
+        },
+        "body": {
+          "mode": "raw",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          },
+          "raw": "{\n  \"codigo\": \"PAR-020\",\n  \"nombre\": \"Bajo Inundable\",\n  \"responsable\": \"Luis Mora\",\n  \"cultivo\": \"arroz\",\n  \"area_hectareas\": \"8.00\",\n  \"plantas_por_hectarea\": 2000,\n  \"ciclo_dias\": 150,\n  \"riego_automatico\": false,\n  \"activa\": true,\n  \"fecha_siembra\": \"2026-08-01T07:00:00-05:00\"\n}"
+        },
+        "description": "Todos los campos son validos por separado, pero el arroz exige riego tecnificado: la regla cruzada del metodo validate() lo rechaza."
+      }
+    },
+    {
+      "name": "Prueba 03 - Busqueda por texto",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/?search=esperanza",
+          "host": ["{{base_url}}"],
+          "path": [""],
+          "query": [
+            {
+              "key": "search",
+              "value": "esperanza"
+            }
+          ]
+        },
+        "description": "Busca en nombre, responsable y codigo. Devuelve solo La Esperanza Alta y La Esperanza Baja."
+      }
+    },
+    {
+      "name": "Prueba 04 - Ordenamiento por area descendente",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/?ordering=-area_hectareas",
+          "host": ["{{base_url}}"],
+          "path": [""],
+          "query": [
+            {
+              "key": "ordering",
+              "value": "-area_hectareas"
+            }
+          ]
+        },
+        "description": "Ordena de la parcela mas grande a la mas pequena. Prueba tambien ?ordering=fecha_siembra."
+      }
+    },
+    {
+      "name": "Prueba 05 - Endpoint personalizado: listas para cosecha",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/listas_para_cosecha/",
+          "host": ["{{base_url}}"],
+          "path": ["listas_para_cosecha", ""]
+        },
+        "description": "Devuelve las parcelas activas que ya pasaron su punto de cosecha (fecha_siembra + ciclo_dias), con count, hectareas_totales y plantas_estimadas."
+      }
+    },
+    {
+      "name": "Prueba 06 - Actualizacion parcial (PATCH, espera 200)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/2/",
+          "host": ["{{base_url}}"],
+          "path": ["2", ""]
+        },
+        "body": {
+          "mode": "raw",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          },
+          "raw": "{\n  \"plantas_por_hectarea\": 7500\n}"
+        },
+        "description": "Actualiza un solo campo de la parcela 2. La respuesta 200 muestra el campo cambiado y el total_plantas recalculado."
+      }
+    },
+    {
+      "name": "Extra - Detalle de una parcela",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/1/",
+          "host": ["{{base_url}}"],
+          "path": ["1", ""]
+        },
+        "description": "GET de un registro puntual (200). Si pides un id inexistente responde 404."
+      }
+    },
+    {
+      "name": "Extra - Resumen por cultivo",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/resumen_por_cultivo/",
+          "host": ["{{base_url}}"],
+          "path": ["resumen_por_cultivo", ""]
+        },
+        "description": "Segundo endpoint personalizado: parcelas y hectareas agrupadas por cultivo."
+      }
+    },
+    {
+      "name": "Extra - Eliminar parcela (espera 204)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/7/",
+          "host": ["{{base_url}}"],
+          "path": ["7", ""]
+        },
+        "description": "Elimina la parcela 7 y responde 204 sin contenido. Un GET posterior al mismo id responde 404."
+      }
+    }
+  ]
+}

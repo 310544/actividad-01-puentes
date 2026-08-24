@@ -1,0 +1,12 @@
+{
+  "codigo": "PAR-011",
+  "nombre": "Las Palmas del Llano",
+  "responsable": "Ana Ruiz",
+  "cultivo": "platano",
+  "area_hectareas": "4.25",
+  "plantas_por_hectarea": 1200,
+  "ciclo_dias": 300,
+  "riego_automatico": true,
+  "activa": true,
+  "fecha_siembra": "2026-08-10T07:30:00-05:00"
+}

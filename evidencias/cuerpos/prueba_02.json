@@ -1,0 +1,12 @@
+{
+  "codigo": "LOTE9",
+  "nombre": "Mini huerta",
+  "responsable": "Pedro Diaz",
+  "cultivo": "arroz",
+  "area_hectareas": "0.10",
+  "plantas_por_hectarea": 50,
+  "ciclo_dias": 150,
+  "riego_automatico": false,
+  "activa": true,
+  "fecha_siembra": "2026-11-30T08:00:00-05:00"
+}

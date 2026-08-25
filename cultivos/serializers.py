@@ -15,6 +15,7 @@ AREA_MAXIMA = Decimal('500')        # tope para un pequeño productor de la asoc
 DENSIDAD_MINIMA = 400               # por debajo se desaprovecha el suelo
 DENSIDAD_MAXIMA = 12000             # por encima las plantas compiten por luz y nutrientes
 DENSIDAD_MAXIMA_CAFE = 6000         # densidad máxima recomendada para café
+NOMBRE_MINIMO_CARACTERES = 3        # 'La' o 'A' no identifican un lote en el libro de la finca
 CICLO_MINIMO_DIAS = 30
 CICLO_MAXIMO_DIAS = 2000
 DIAS_MAXIMOS_PROGRAMACION = 30      # no se planea una siembra a más de un mes
@@ -24,7 +25,7 @@ PATRON_CODIGO = re.compile(r'^PAR-\d{3}$')
 
 
 class ParcelaSerializer(serializers.ModelSerializer):
-    """Serializer principal de la parcela: tres campos derivados y cinco reglas de negocio."""
+    """Serializer principal de la parcela: tres campos derivados y seis reglas de negocio."""
 
     estado_cultivo = serializers.SerializerMethodField(read_only=True)
     dias_para_cosecha = serializers.SerializerMethodField(read_only=True)
@@ -90,6 +91,16 @@ class ParcelaSerializer(serializers.ModelSerializer):
         if not PATRON_CODIGO.match(value):
             raise serializers.ValidationError(
                 'El código catastral debe tener el formato PAR-### (por ejemplo PAR-014).'
+            )
+        return value
+
+    def validate_nombre(self, value):
+        """Regla 0b: el nombre del lote debe identificarlo (mínimo 3 caracteres)."""
+        value = value.strip()
+        if len(value) < NOMBRE_MINIMO_CARACTERES:
+            raise serializers.ValidationError(
+                f'El nombre del lote debe tener al menos {NOMBRE_MINIMO_CARACTERES} caracteres; '
+                f'"{value}" no identifica la parcela dentro de la finca.'
             )
         return value
 

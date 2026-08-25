@@ -23,7 +23,8 @@ importante— **cuándo cada lote llega a su punto de cosecha**. El campo que ma
    Por debajo se desaprovecha el suelo, por encima las plantas compiten por luz y nutrientes.
 3. **Fecha de siembra realista (`validate_fecha_siembra`)** — no se programa una siembra a más de
    30 días vista ni se registra una de hace más de 2 años (ese ciclo ya debió cerrarse).
-4. *(Extra)* **Código catastral `PAR-###`** (`validate_codigo`) y **ciclo entre 30 y 2000 días**.
+4. *(Extra)* **Código catastral `PAR-###`** (`validate_codigo`), **nombre de al menos 3 caracteres**
+   (`validate_nombre`) y **ciclo entre 30 y 2000 días**.
 5. *(Extra, regla cruzada en `validate`)* — **el arroz exige riego tecnificado** y el **café no
    admite más de 6000 plantas/ha**.
 
